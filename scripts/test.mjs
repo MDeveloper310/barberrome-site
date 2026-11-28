@@ -213,6 +213,10 @@ ok(/og:image:alt" content="BarberRome beside the 5.0 convertible"/.test(home), "
   ok(fs.existsSync(mp4) && fs.statSync(mp4).size < 25e6, `video: MP4 shipped and under 25 MB (${fs.existsSync(mp4) ? (fs.statSync(mp4).size / 1e6).toFixed(1) : "?"} MB)`);
   ok(fs.readFileSync(mp4).subarray(0, 64).includes(Buffer.from("moov")) || fs.readFileSync(mp4).subarray(0, 4096).indexOf("moov") >= 0, "video: faststart (moov before mdat)");
   ok(/"@type":"VideoObject","name":"Game Tight intro — BarberRome"[^<]*"duration":"PT59S"/.test(home), "home: VideoObject JSON-LD for the intro");
+  ok(home.indexOf('id="gt-vlog-h"') > home.indexOf('id="game-tight"') && home.indexOf('id="gt-vlog-h"') < home.indexOf('class="dual"'), "home: Jungle Life Studio vlog sits in the Game Tight section, before the story rail");
+  ok(/data-facade[^>]*data-video="YoFi5X-r-Cg"/.test(home) && /data-placement="game_tight"/.test(home) && /<h3 id="gt-vlog-h">Jungle Life Studio<\/h3>/.test(home), "home: vlog facade (YoFi5X-r-Cg) with heading");
+  ok(/poster-jungle-life-vlog-1280\.jpg\?v=[0-9a-f]{8}/.test(home) && /<noscript><p class="small"><a href="https:\/\/www\.youtube\.com\/watch\?v=YoFi5X-r-Cg">Watch on YouTube<\/a>/.test(home), "video: cache-busted vlog poster + noscript watch link");
+  ok(/"@type":"VideoObject","name":"Jungle Life Studio Vlog \| Game Tight \| Barber Rome \| Primo Leone \| LT \| Chris Cash \| DJ IDEA"[^<]*"embedUrl":"https:\/\/www\.youtube-nocookie\.com\/embed\/YoFi5X-r-Cg"/.test(home), "home: VideoObject JSON-LD for the studio vlog");
   const js = fs.readFileSync(path.join(DIST, "assets/js/site.js"), "utf8");
   ok(/IntersectionObserver/.test(js) && /BGM\.hold\(\)/.test(js) && /BGM\.release\(\)/.test(js) && /prefers-reduced-motion/.test(js), "js: intro uses IntersectionObserver + mix hold/release, respects reduced motion");
 }

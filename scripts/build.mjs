@@ -376,6 +376,14 @@ function bgm() {
 // Game Tight intro (owner's Instagram intro, supplied Nov 18 2026) — sits right under the bio.
 // site.js plays it when scrolled into view and hands the Show Mix off (pause, then resume if it was on).
 const GT = { src: "/assets/video/game-tight.mp4", poster: "/assets/img/game-tight-poster.jpg", title: "Game Tight intro", dur: "0:59", iso: "PT59S" };
+// Jungle Life Studio vlog (YouTube YoFi5X-r-Cg) — Game Tight session. Facade loads the privacy-enhanced embed on tap (site rule: no static iframes).
+const GT_VLOG = {
+  id: "YoFi5X-r-Cg",
+  title: "Jungle Life Studio vlog",
+  label: "Jungle Life Studio Vlog | Game Tight",
+  poster: "poster-jungle-life-vlog",
+  alt: "A man in a black 49ers jersey and a dark cap talks with his hands in a dim studio, a black brick wall behind him."
+};
 function gameTight() {
   return `<section class="sec gt" id="game-tight" aria-labelledby="gt-h">
   <div class="wrap gt__in">
@@ -394,6 +402,23 @@ function gameTight() {
       </div>
       <figcaption>${GT.title} · ${GT.dur}</figcaption>
     </figure>
+  </div>
+  <div class="wrap gt__vlog">
+    <div class="gt__vlog-head">
+      <p class="eyebrow">Studio vlog</p>
+      <h3 id="gt-vlog-h">Jungle Life Studio</h3>
+      <p>Game Tight session with Primo Leone, LT, Chris Cash and DJ IDEA.</p>
+    </div>
+    <div class="gt__vlog-player" data-player-root>
+      <div class="facade-box">
+        <button class="facade" type="button" data-facade data-video="${GT_VLOG.id}" data-title="${esc(GT_VLOG.label)}" data-placement="game_tight" aria-label="Play video: ${esc(GT_VLOG.title)}">
+          ${pic(GT_VLOG.poster, [640, 960, 1280], GT_VLOG.alt, { sizes: "(min-width:900px) 55vw, 100vw", lazy: true, w: 1280, h: 720 })}
+          <span class="facade__btn" aria-hidden="true">${ICON.play}</span>
+          <span class="facade__lbl">${esc(GT_VLOG.title)}</span>
+        </button>
+      </div>
+      <noscript><p class="small"><a href="${ytWatch(GT_VLOG.id)}">Watch on YouTube</a></p></noscript>
+    </div>
   </div>
 </section>`;
 }
@@ -501,7 +526,7 @@ ${gameTight()}
 
 ${bgm()}
 `;
-  return layout({ pathName: "/", title: site.title, description: site.description, body, jsonld: [artistLd, { "@context": "https://schema.org", "@type": "VideoObject", name: `${GT.title} — BarberRome`, description: "BarberRome's Game Tight intro video.", thumbnailUrl: abs(GT.poster), contentUrl: abs(GT.src), uploadDate: "2026-11-18", duration: GT.iso }], preload });
+  return layout({ pathName: "/", title: site.title, description: site.description, body, jsonld: [artistLd, { "@context": "https://schema.org", "@type": "VideoObject", name: `${GT.title} — BarberRome`, description: "BarberRome's Game Tight intro video.", thumbnailUrl: abs(GT.poster), contentUrl: abs(GT.src), uploadDate: "2026-11-18", duration: GT.iso }, { "@context": "https://schema.org", "@type": "VideoObject", name: "Jungle Life Studio Vlog | Game Tight | Barber Rome | Primo Leone | LT | Chris Cash | DJ IDEA", description: "Jungle Life Studio vlog for BarberRome's Game Tight, with Primo Leone, LT, Chris Cash and DJ IDEA.", thumbnailUrl: abs("/assets/img/poster-jungle-life-vlog-1280.jpg"), embedUrl: `https://www.youtube-nocookie.com/embed/${GT_VLOG.id}`, contentUrl: ytWatch(GT_VLOG.id) }], preload });
 }
 
 // ---- track pages ----------------------------------------------------------------

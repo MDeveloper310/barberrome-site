@@ -370,3 +370,11 @@ body:has(.bgm) .foot{padding-bottom:calc(2rem + 64px + env(safe-area-inset-botto
 .gt__sound[hidden]{display:none}
 .gt__fig figcaption{margin-top:.55rem;font:600 .8rem/1 var(--head);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
 @media(min-width:900px){.gt__in{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4rem}.gt__head{align-self:center}.gt__fig{width:min(calc(80svh * 9 / 16),420px)}}
+.gt__vlog{margin-top:2.2rem;display:grid;gap:1.2rem}
+.gt__vlog-head{max-width:46ch}
+.gt__vlog-head h3{font-size:clamp(2rem,7vw,3.2rem)}
+.gt__vlog-head p{margin:.7rem 0 0;color:var(--ink-2)}
+.gt__vlog-player{min-width:0}
+.gt__vlog .facade-box{box-shadow:0 18px 50px rgba(0,0,0,.18);border-radius:6px}
+@media(min-width:900px){.gt__vlog{margin-top:3.2rem;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);align-items:center;gap:4rem}}
+
