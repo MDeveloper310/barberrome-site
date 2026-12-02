@@ -169,9 +169,31 @@ def og():
     bg.save(OUT / "og-barberrome.jpg", "JPEG", quality=86, optimize=True, progressive=True)
     return bg
 
+# Show flyers (owner-supplied, Nov/Oct 2026). Saved as designed — no grade, so type stays sharp.
+FLYERS = [
+    dict(src=ROOT / "source-media" / "owner" / "flyer-so-fresh-kickback-iii__supplied-by-owner.jpg",
+         base="flyer-so-fresh-kickback-iii", widths=[400, 800, 1080]),
+    dict(src=ROOT / "source-media" / "owner" / "flyer-big-bites-in-the-bay-2__supplied-by-owner.jpg",
+         base="flyer-big-bites-in-the-bay-2", widths=[400, 800, 941]),
+]
+
+def flyers():
+    done = []
+    for j in FLYERS:
+        im = Image.open(j["src"]).convert("RGB")
+        for w in j["widths"]:
+            h = round(im.height * w / im.width)
+            r = im.resize((w, h), Image.LANCZOS) if w != im.width else im
+            r.save(OUT / f"{j['base']}-{w}.webp", "WEBP", quality=82, method=6)
+            r.save(OUT / f"{j['base']}-{w}.jpg", "JPEG", quality=86, optimize=True, progressive=True)
+        done.append(j["base"])
+    return done
+
+
 if __name__ == "__main__":
     done = {n: build(n, j) for n, j in JOBS.items()}
     done["og-barberrome"] = og()
+    for n in flyers(): done[n] = n
     print("built:", ", ".join(done)); print("pending:", ", ".join(PENDING))
     if "--sheet" in sys.argv:
         cells = [(n, Image.open(OUT / f"{n}-{max(JOBS[n]['widths'])}.jpg")) for n in JOBS] + [("og-barberrome", done["og-barberrome"])]

@@ -140,7 +140,8 @@ for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/tracks.json
 // sitemap + robots
 const sm = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
 const smUrls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-ok(smUrls.length === 7, `sitemap: 7 URLs (got ${smUrls.length})`);
+ok(smUrls.length === 8, `sitemap: 8 URLs (got ${smUrls.length})`);
+ok(smUrls.includes(SITE_URL + "/shows/"), "sitemap: includes /shows/");
 for (const u of smUrls) ok(u.startsWith(SITE_URL + "/") && resolveLocal(new URL(u).pathname), `sitemap: ${u} has no page / wrong host`);
 const robots = fs.readFileSync(path.join(DIST, "robots.txt"), "utf8");
 ok(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`), "robots: sitemap line");
@@ -236,6 +237,41 @@ ok(/og:image:alt" content="BarberRome beside the 5.0 convertible"/.test(home), "
   ok(/GESTURES\s*=\s*\[[^\]]*"pointerup"[^\]]*"touchend"[^\]]*"keydown"/.test(js) && /\.catch\(function \(\) \{ arm\(\)/.test(js), "js: autoplay refusal falls back to first tap/click/key");
   ok(/localStorage\.setItem/.test(js) && /"br-bgm"/.test(js), "js: pause choice remembered");
   for (const rel of pages.map((f) => path.relative(DIST, f)).filter((r) => r !== "index.html")) ok(!/data-bgm/.test(fs.readFileSync(path.join(DIST, rel), "utf8")), `${rel}: no background player (home only)`);
+}
+
+// /shows/ — past performances (newest first), flyers, no ticket prices
+{
+  const shows = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/shows.json"), "utf8"));
+  ok(Array.isArray(shows) && shows.length === 2, "shows.json: two past shows");
+  ok(new Date(shows[0].start) > new Date(shows[1].start), "shows.json: newest first");
+  ok(shows[0].title === "So Fresh Kickback III" && shows[0].presentedBy === "ThouWow Studio" && shows[0].role === "Performer" && shows[0].venue === "Carnalitos Customs" && shows[0].address === "905 Tennessee St, Vallejo, CA", "shows.json: So Fresh Kickback III details");
+  ok(shows[1].title === "Big Bites in the Bay #2 Food Festival & Haunted House" && shows[1].presentedBy === "The Real Honesty Podcast & Noble Cinema Studios" && shows[1].role === "Special guest performer" && shows[1].address === "1509 Solano Ave, Vallejo, CA" && shows[1].allAges === true, "shows.json: Big Bites in the Bay #2 details");
+  const html = fs.readFileSync(path.join(DIST, "shows/index.html"), "utf8");
+  ok(/<link rel="canonical" href="[^"]*\/shows\/">/.test(html) && html.includes(`<link rel="canonical" href="${SITE_URL}/shows/"`), "shows: canonical is the site origin /shows/");
+  ok(/<title>Shows \| BarberRome<\/title>/.test(html) && /meta name="description" content="Past shows and performances by BarberRome/.test(html), "shows: title + description");
+  ok(html.includes(`<meta property="og:url" content="${SITE_URL}/shows/"`) && /og:title" content="Shows \| BarberRome"/.test(html), "shows: og tags");
+  ok(/<h1[^>]*>Past shows<\/h1>/.test(html), "shows: one Past shows heading");
+  const order = html.indexOf("So Fresh Kickback III") < html.indexOf("Big Bites in the Bay #2");
+  ok(order && html.indexOf("So Fresh Kickback III") > 0, "shows: newest (Nov 14) listed first");
+  ok(/<p class="eyebrow">Performer<\/p>/.test(html) && /<p class="eyebrow">Special guest performer<\/p>/.test(html), "shows: role lines");
+  ok(/Presented by ThouWow Studio/.test(html) && /Presented by The Real Honesty Podcast &amp; Noble Cinema Studios/.test(html), "shows: presented-by lines");
+  ok(/Carnalitos Customs, 905 Tennessee St, Vallejo, CA/.test(html) && /1509 Solano Ave, Vallejo, CA/.test(html) && /All ages/.test(html), "shows: venues and all-ages");
+  ok(/Saturday, November 14, 2026/.test(html) && /7–10 PM/.test(html) && /Sunday, October 18, 2026/.test(html) && /3–7 PM/.test(html), "shows: dates and hours");
+  ok(!/\$15|\$20|\$5|presale|at the door|buy ticket|tickets/i.test(html), "shows: no ticket prices or buy calls");
+  ok(/data-lightbox data-full="[^"]*\/assets\/img\/flyer-so-fresh-kickback-iii-1080\.jpg\?v=[0-9a-f]{8}"/.test(html) && /data-full="[^"]*\/assets\/img\/flyer-big-bites-in-the-bay-2-941\.jpg\?v=[0-9a-f]{8}"/.test(html), "shows: flyers are cache-busted and open in the lightbox");
+  for (const f of ["flyer-so-fresh-kickback-iii-400.jpg", "flyer-so-fresh-kickback-iii-1080.webp", "flyer-big-bites-in-the-bay-2-400.jpg", "flyer-big-bites-in-the-bay-2-941.webp"]) {
+    ok(fs.existsSync(path.join(DIST, "assets/img", f)), `shows: ${f} shipped`);
+  }
+  const alts = [...html.matchAll(/alt="([^"]*)"/g)].map((m) => m[1]).join("\n");
+  ok(/Flyer for So Fresh Kickback III/.test(alts) && /Flyer for Big Bites in the Bay #2/.test(alts) && !/\b(Primo|Leone|\bLT\b|Chris Cash)\b/.test(alts), "shows: flyer alt describes the flyer and only names BarberRome as a person");
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const events = [];
+  const walk = (n) => { if (!n || typeof n !== "object") return; if (n["@type"] === "MusicEvent") events.push(n); Object.values(n).forEach((v) => Array.isArray(v) ? v.forEach(walk) : walk(v)); };
+  ld.forEach(walk);
+  ok(events.length === 2 && events[0].eventStatus === "https://schema.org/EventScheduled" && events[0].startDate === "2026-11-14T19:00:00-08:00" && events[1].startDate === "2026-10-18T15:00:00-07:00" && !events.some((e) => e.offers), "shows: two MusicEvents with past dates, EventScheduled, no offers");
+  ok(/<a href="[^"]*\/shows\/"[^>]*>Shows<\/a>/.test(home) && /<a href="[^"]*\/shows\/">Shows<\/a>/.test(html), "nav + footer: Shows link on home and the shows page");
+  ok(/<p class="shows-tease wrap"><a href="[^"]*\/shows\/">Past shows<\/a>/.test(home), "home: Past shows teaser links to /shows/");
+  ok(/aria-current="page">Shows<\/a>/.test(html), "shows: nav marks Shows as the current page");
 }
 
 // page weight budget

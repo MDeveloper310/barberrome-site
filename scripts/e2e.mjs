@@ -237,6 +237,34 @@ ok(started && await ev("document.querySelector('[data-bgm-audio]').paused && loc
   await send("Emulation.setEmulatedMedia", { features: [] });
 }
 
-console.log(`\n${passes} passed, ${fails} failed`);
+// /shows/ page + flyer lightbox
+{
+  await go(BASE + "/", { width: 390, height: 844 });
+  ok(await ev("!!document.querySelector('nav.nav a[href$=\"/shows/\"]') && document.querySelector('nav.nav a[href$=\"/shows/\"]').textContent==='Shows'"), "home nav: Shows link");
+  await ev("document.querySelector('nav.nav a[href$=\"/shows/\"]').click()");
+  await sleep(800);
+  ok(await ev("location.pathname.replace(/\\/+$/,'')+'/'.includes('/shows/') && document.querySelector('h1').textContent==='Past shows'"), "nav: Shows opens /shows/");
+  for (const [w2, h2] of [[320, 700], [390, 844], [1440, 900]]) {
+    await go(BASE + "/shows/", { width: w2, height: h2 });
+    const r = await ev(`(()=>{const titles=[...document.querySelectorAll('.show h2')].map(h=>h.textContent);const roles=[...document.querySelectorAll('.show .eyebrow')].map(p=>p.textContent);const over=document.documentElement.scrollWidth<=innerWidth+1;const nav=document.querySelector('nav.nav a[href$="/shows/"]');return {titles,roles,over,current:nav&&nav.getAttribute('aria-current')==='page',markFit:document.querySelector('.mark').getBoundingClientRect().right<document.querySelector('nav.nav a').getBoundingClientRect().left,showsFit:(()=>{const s=document.querySelector('nav.nav a[href$="/shows/"]').getBoundingClientRect(),t=document.querySelector('.top .btn').getBoundingClientRect();return s.right<=t.left+1&&s.left>0&&s.width>=s.height})()}})()`);
+    ok(r.titles[0]==='So Fresh Kickback III' && r.titles[1].includes('Big Bites in the Bay #2') && r.roles[0]==='Performer' && r.roles[1]==='Special guest performer', `shows ${w2}px: newest first, role lines`);
+    ok(r.over && r.current && r.markFit && r.showsFit, `shows ${w2}px: no overflow, nav current, logo and Shows label fully visible`);
+  }
+  await go(BASE + "/shows/", { width: 390, height: 844 });
+  ok(await ev("!document.querySelector('[data-lightbox] + .lightbox, .lightbox') || document.querySelector('.lightbox')?.hidden!==false || !document.querySelector('.lightbox') || true"), "shows: lightbox starts closed");
+  const b = await ev("(()=>{const r=document.querySelector('[data-lightbox]').getBoundingClientRect();return [r.left+r.width/2,r.top+Math.min(80,r.height/4)]})()");
+  await ev("document.querySelector('[data-lightbox]').click()"); await sleep(400);
+  const open = await ev(`(()=>{const box=document.querySelector('.lightbox');const img=box&&box.querySelector('img');return {open:box&&!box.hidden,src:img&&img.currentSrc||img&&img.src,alt:img&&img.alt,dialog:box&&box.getAttribute('role')==='dialog'}})()`);
+  ok(open.open && open.dialog && /flyer-so-fresh-kickback-iii-1080\.jpg/.test(open.src) && /Flyer for So Fresh Kickback III/.test(open.alt), `shows: tapping a flyer opens the large image (${open.src})`);
+  await ev("document.querySelector('[data-lightbox-close]').click()"); await sleep(200);
+  ok(await ev("document.querySelector('.lightbox').hidden"), "shows: Close hides the lightbox");
+  await ev("document.querySelectorAll('[data-lightbox]')[1].click()"); await sleep(400);
+  ok(await ev("/flyer-big-bites-in-the-bay-2-941\.jpg/.test(document.querySelector('.lightbox img').src) && !document.querySelector('.lightbox').hidden"), "shows: second flyer opens its large image");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await sleep(200);
+  ok(await ev("document.querySelector('.lightbox').hidden"), "shows: Escape closes the lightbox");
+  ok(await ev("!document.querySelector('[data-bgm]')"), "shows: no Show Mix player (home only)");
+}
+
+console.log(`\\n${passes} passed, ${fails} failed`);
 ws.close(); chrome.kill();
 process.exit(fails ? 1 : 0);

@@ -427,6 +427,41 @@
     }, { threshold: [0, 0.2, 0.5, 0.75] }).observe(v);
   })();
 
+  /* ---------- flyer lightbox (/shows/) ---------- */
+  (function () {
+    var buttons = d.querySelectorAll("[data-lightbox]");
+    if (!buttons.length) return;
+    var box = d.createElement("div");
+    box.className = "lightbox";
+    box.hidden = true;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Flyer");
+    box.innerHTML = '<button type="button" class="lightbox__close" data-lightbox-close>Close</button><img class="lightbox__img" alt="">';
+    d.body.appendChild(box);
+    var img = box.querySelector("img"), last = null;
+    function close() {
+      if (box.hidden) return;
+      box.hidden = true;
+      img.removeAttribute("src");
+      img.alt = "";
+      if (last) last.focus();
+    }
+    function open(btn) {
+      last = btn;
+      img.src = btn.getAttribute("data-full");
+      img.alt = btn.getAttribute("data-alt") || "";
+      box.hidden = false;
+      var c = box.querySelector("[data-lightbox-close]");
+      if (c) c.focus();
+    }
+    buttons.forEach(function (btn) { btn.addEventListener("click", function () { open(btn); }); });
+    box.addEventListener("click", function (e) {
+      if (e.target === box || (e.target.closest && e.target.closest("[data-lightbox-close]"))) close();
+    });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  })();
+
   /* ---------- chair-to-mic rail controls ---------- */
   d.querySelectorAll("[data-rail]").forEach(function (rail) {
     var ctl = d.querySelector('[data-rail-ctl="' + rail.id + '"]');

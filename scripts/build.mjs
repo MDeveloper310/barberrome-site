@@ -13,6 +13,7 @@ const SRC = path.join(ROOT, "src");
 const OUT = path.join(ROOT, process.env.OUT_DIR || "dist");
 const site = JSON.parse(fs.readFileSync(path.join(SRC, "data/site.json"), "utf8"));
 const tracks = JSON.parse(fs.readFileSync(path.join(SRC, "data/tracks.json"), "utf8"));
+const shows = JSON.parse(fs.readFileSync(path.join(SRC, "data/shows.json"), "utf8"));
 const DRAFT = !!process.env.DRAFT;
 
 // ---- site URL: never invent a domain --------------------------------------
@@ -166,7 +167,7 @@ function layout({ pathName, title, description, body, ogImage, ogType = "website
     formsMode: FORMS, basePath: B, joinFunction: site.forms.joinFunction, bookingFunction: site.forms.bookingFunction,
     rewardUrl: site.reward.url, rewardLabel: site.reward.label, instagramHandle: L.instagramHandle
   };
-  const nav = [["Music", "/#music"], ["Chair to Mic", "/#chair-to-mic"], ["About", "/#about"], ["Join", "/#join"], ["Book", "/#book"]];
+  const nav = [["Music", "/#music"], ["Shows", "/shows/"], ["Chair to Mic", "/#chair-to-mic"], ["About", "/#about"], ["Join", "/#join"], ["Book", "/#book"]];
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -206,7 +207,7 @@ ${analytics}
   <div class="wrap top__in">
     <a class="mark" href="${B}/" aria-label="BarberRome home">Barber<b>ROME</b></a>
     <nav class="nav" aria-label="Main">
-      ${nav.map(([l, h], i) => `<a href="${B}${h}"${i > 1 ? ' class="hide-sm"' : ""}${active === l ? ' aria-current="page"' : ""}>${l}</a>`).join("\n      ")}
+      ${nav.map(([l, h], i) => `<a href="${B}${h}"${i > 2 ? ' class="hide-sm"' : ""}${active === l ? ' aria-current="page"' : ""}>${l}</a>`).join("\n      ")}
     </nav>
     <a class="btn btn--sm" href="${B}/#listen" data-stream-open data-placement="header">Stream</a>
   </div>
@@ -250,6 +251,7 @@ function footer() {
       <div class="linkcols">
         <div><h3>Listen</h3><ul>${streamLinks(null, "footer").map((a) => `<li>${a}</li>`).join("")}</ul></div>
         <div><h3>Follow</h3><ul>
+          <li><a href="${B}/shows/">Shows</a></li>
           <li><a href="${esc(L.instagram)}" target="_blank" rel="noopener" data-track="social_click" data-platform="instagram" data-placement="footer">Instagram ${esc(L.instagramHandle)}</a></li>
           <li><a href="${esc(L.youtube)}" target="_blank" rel="noopener" data-track="social_click" data-platform="youtube" data-placement="footer">YouTube</a></li>
         </ul></div>
@@ -266,7 +268,7 @@ function footer() {
   <div class="wrap legal">
     <span>© ${new Date().getFullYear()} BarberRome</span>
     <a href="${B}/privacy/">Privacy</a>
-    <span>Images: stills from BarberROME's own videos.</span>
+    <span>Images: stills from BarberROME's own videos, and show flyers.</span>
   </div>
 </footer>`;
 }
@@ -524,6 +526,8 @@ ${gameTight()}
   </ol>
 </section>
 
+<p class="shows-tease wrap"><a href="${B}/shows/">Past shows</a> — So Fresh Kickback III, Big Bites in the Bay #2, and more.</p>
+
 ${bgm()}
 `;
   return layout({ pathName: "/", title: site.title, description: site.description, body, jsonld: [artistLd, { "@context": "https://schema.org", "@type": "VideoObject", name: `${GT.title} — BarberRome`, description: "BarberRome's Game Tight intro video.", thumbnailUrl: abs(GT.poster), contentUrl: abs(GT.src), uploadDate: "2026-11-18", duration: GT.iso }, { "@context": "https://schema.org", "@type": "VideoObject", name: "Jungle Life Studio Vlog | Game Tight | Barber Rome | Primo Leone | LT | Chris Cash | DJ IDEA", description: "Jungle Life Studio vlog for BarberRome's Game Tight, with Primo Leone, LT, Chris Cash and DJ IDEA.", thumbnailUrl: abs("/assets/img/poster-jungle-life-vlog-1280.jpg"), embedUrl: `https://www.youtube-nocookie.com/embed/${GT_VLOG.id}`, contentUrl: ytWatch(GT_VLOG.id) }], preload });
@@ -594,6 +598,99 @@ function trackPage(t, idx) {
   });
 }
 
+
+// ---- shows page ----------------------------------------------------------------
+function fmtShowDate(iso) {
+  return new Date(iso).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" });
+}
+function showPlace(s) {
+  const name = s.venue || s.address;
+  return {
+    "@type": "Place",
+    name,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: s.street,
+      addressLocality: s.city,
+      addressRegion: s.region,
+      addressCountry: "US"
+    }
+  };
+}
+function musicEvent(s) {
+  const largest = s.widths[s.widths.length - 1];
+  const ev = {
+    "@type": "MusicEvent",
+    name: s.title,
+    url: abs(`/shows/#${s.slug}`),
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    startDate: s.start,
+    endDate: s.end,
+    image: abs(`/assets/img/${s.flyer}-${largest}.jpg`),
+    location: showPlace(s),
+    performer: { "@type": "MusicGroup", "@id": abs("/#artist"), name: site.artistName, url: abs("/") },
+    description: `${s.role} at ${s.title}${s.presentedBy ? `, presented by ${s.presentedBy}` : ""}.`
+  };
+  if (s.presentedBy) ev.organizer = { "@type": "Organization", name: s.presentedBy };
+  return ev;
+}
+function showCard(s) {
+  const largest = s.widths[s.widths.length - 1];
+  const where = [s.venue, s.address].filter(Boolean).join(", ");
+  const extras = [s.allAges ? "All ages" : null].filter(Boolean);
+  return `<li class="show" id="${esc(s.slug)}">
+      <button type="button" class="show__flyer" data-lightbox data-full="${B}/assets/img/${s.flyer}-${largest}.jpg" data-alt="${esc(s.alt)}" aria-label="View larger flyer for ${esc(s.title)}">
+        ${pic(s.flyer, s.widths, s.alt, { sizes: "(min-width:800px) 320px, 70vw", w: s.widths[0], h: Math.round(s.widths[0] * 1.7), lazy: true })}
+      </button>
+      <div class="show__body">
+        <p class="eyebrow">${esc(s.role)}</p>
+        <h2>${esc(s.title)}</h2>
+        ${s.presentedBy ? `<p class="show__by">Presented by ${esc(s.presentedBy)}</p>` : ""}
+        <p class="show__when"><time datetime="${esc(s.start)}">${esc(fmtShowDate(s.start))}</time> · ${esc(s.hours)}</p>
+        <p class="show__where">${esc(where)}</p>
+        ${extras.length ? `<p class="show__meta">${extras.map(esc).join(" · ")}</p>` : ""}
+      </div>
+    </li>`;
+}
+function showsPage() {
+  const title = "Shows | BarberRome";
+  const description = "Past shows and performances by BarberRome, Bay Area rapper from San Francisco living in Vallejo.";
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "Past shows",
+        url: abs("/shows/"),
+        description,
+        isPartOf: { "@type": "WebSite", name: "BarberRome", url: abs("/") },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListOrder: "https://schema.org/ItemListOrderDescending",
+          numberOfItems: shows.length,
+          itemListElement: shows.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/shows/#${s.slug}`), item: musicEvent(s) }))
+        }
+      },
+      { "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "BarberRome", item: abs("/") },
+        { "@type": "ListItem", position: 2, name: "Shows", item: abs("/shows/") }
+      ] }
+    ]
+  };
+  const body = `
+<div class="wrap shows-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${B}/">BarberRome</a> / <span aria-current="page">Shows</span></nav>
+  <p class="eyebrow">Live</p>
+  <h1 id="h1">Past shows</h1>
+  <p class="shows-page__lede muted">Performances, newest first.</p>
+  <ol class="shows__list">
+    ${shows.map(showCard).join("\n    ")}
+  </ol>
+</div>`;
+  return layout({ pathName: "/shows/", title, description, body, jsonld: [ld], active: "Shows" });
+}
+
 // ---- simple pages -------------------------------------------------------------
 function simple(pathName, title, h1, html, { noindex = false } = {}) {
   return layout({ pathName, title: `${title} | BarberRome`, description: site.description, noindex, body: `<div class="wrap page"><h1>${h1}</h1>${html}</div>` });
@@ -633,9 +730,10 @@ if (FORMS_ON) {
   write("booking/thanks/index.html", bookingThanks);
 }
 write("privacy/index.html", privacy);
+write("shows/index.html", showsPage());
 write("404.html", notFound);
 const today = new Date().toISOString().slice(0, 10);
-const urls = ["/", ...tracks.map((t) => `/tracks/${t.slug}/`), "/privacy/"];
+const urls = ["/", ...tracks.map((t) => `/tracks/${t.slug}/`), "/shows/", "/privacy/"];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${abs(u)}</loc><lastmod>${today}</lastmod></url>`).join("\n")}

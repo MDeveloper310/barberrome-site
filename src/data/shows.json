@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "so-fresh-kickback-iii",
+    "title": "So Fresh Kickback III",
+    "presentedBy": "ThouWow Studio",
+    "role": "Performer",
+    "start": "2026-11-14T19:00:00-08:00",
+    "end": "2026-11-14T22:00:00-08:00",
+    "hours": "7–10 PM",
+    "venue": "Carnalitos Customs",
+    "street": "905 Tennessee St",
+    "city": "Vallejo",
+    "region": "CA",
+    "address": "905 Tennessee St, Vallejo, CA",
+    "allAges": false,
+    "flyer": "flyer-so-fresh-kickback-iii",
+    "widths": [400, 800, 1080],
+    "alt": "Flyer for So Fresh Kickback III, presented by ThouWow Studio: BarberRome in an SF cap and black shirt, crouched between cars at night with the bay and a lit bridge behind him. November 14, 7 to 10 PM at Carnalitos Customs, 905 Tennessee Street, Vallejo, CA."
+  },
+  {
+    "slug": "big-bites-in-the-bay-2",
+    "title": "Big Bites in the Bay #2 Food Festival & Haunted House",
+    "presentedBy": "The Real Honesty Podcast & Noble Cinema Studios",
+    "role": "Special guest performer",
+    "start": "2026-10-18T15:00:00-07:00",
+    "end": "2026-10-18T19:00:00-07:00",
+    "hours": "3–7 PM",
+    "venue": "",
+    "street": "1509 Solano Ave",
+    "city": "Vallejo",
+    "region": "CA",
+    "address": "1509 Solano Ave, Vallejo, CA",
+    "allAges": true,
+    "flyer": "flyer-big-bites-in-the-bay-2",
+    "widths": [400, 800, 941],
+    "alt": "Flyer for Big Bites in the Bay #2 Food Festival and Haunted House, presented by The Real Honesty Podcast and Noble Cinema Studios: BarberRome in an SF cap against a Halloween festival scene with pumpkins, string lights and a full moon. Sunday, October 18, 3 to 7 PM at 1509 Solano Avenue, Vallejo, CA. All ages. Special guest performer."
+  }
+]
