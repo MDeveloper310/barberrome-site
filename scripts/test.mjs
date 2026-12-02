@@ -272,6 +272,7 @@ ok(/og:image:alt" content="BarberRome beside the 5.0 convertible"/.test(home), "
   ok(/<a href="[^"]*\/shows\/"[^>]*>Shows<\/a>/.test(home) && /<a href="[^"]*\/shows\/">Shows<\/a>/.test(html), "nav + footer: Shows link on home and the shows page");
   ok(/<p class="shows-tease wrap"><a href="[^"]*\/shows\/">Past shows<\/a>/.test(home), "home: Past shows teaser links to /shows/");
   ok(/aria-current="page">Shows<\/a>/.test(html), "shows: nav marks Shows as the current page");
+  ok(/\.shows-page\{padding-block:/.test(fs.readFileSync(path.join(DIST, "assets/css/site.css"), "utf8")) && !/\.shows-page\{padding:1\.2rem 0/.test(fs.readFileSync(path.join(DIST, "assets/css/site.css"), "utf8")), "css: shows page keeps the wrap horizontal gutter");
 }
 
 // page weight budget

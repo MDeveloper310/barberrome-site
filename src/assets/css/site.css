@@ -393,13 +393,13 @@ body:has(.bgm) .foot{padding-bottom:calc(2rem + 64px + env(safe-area-inset-botto
 .shows-tease a:hover{text-decoration:underline}
 
 /* /shows/ */
-.shows-page{padding:1.2rem 0 4rem}
+.shows-page{padding-block:1.2rem 4rem}  /* keep .wrap's horizontal gutter; shorthand padding was zeroing it */
 .shows-page h1{font-size:clamp(3rem,12vw,5.5rem);margin:.15rem 0 .6rem}
 .shows-page__lede{margin:0 0 2rem;max-width:40ch}
 .shows__list{list-style:none;margin:0;padding:0;display:grid;gap:2.4rem}
 .show{display:grid;gap:1.1rem;align-items:start}
 @media(min-width:700px){.show{grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:2rem;align-items:center}}
-.show__flyer{display:block;margin:0;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.12);width:min(100%,320px)}
+.show__flyer{display:block;margin:0;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.12);width:100%;max-width:none}
 .show__flyer img{width:100%;height:auto;display:block}
 .show__flyer:hover img{filter:brightness(1.04)}
 .show__body h2{font-size:clamp(1.8rem,6vw,2.8rem);margin:.2rem 0 .45rem;text-transform:uppercase}
