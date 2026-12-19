@@ -109,7 +109,8 @@ ok(artist.track.length === 5, "home: 5 tracks in schema");
 ok(/Barber since 11/.test(home) && /class="dual"/.test(home), "home: barber + rapper identity in first scroll");
 ok(!/(since|at|was) 12\b/.test(home), "home: no leftover 'since 12' (owner's bio says 11)");
 { // About section: owner-supplied bio, verbatim, after the story rail
-  const sec = (home.match(/<section class="sec bio" id="about"[\s\S]*?<\/section>/) || [""])[0];
+  // the podcast block under the bio is checked separately below; the bio itself must stay verbatim
+  const sec = ((home.match(/<section class="sec bio" id="about"[\s\S]*?<\/section>/) || [""])[0]).split('<div class="wrap bio__pod"')[0];
   const txt = [...sec.matchAll(/<(?:h2|p)[^>]*>([\s\S]*?)<\/(?:h2|p)>/g)].map((m) => decode(m[1].replace(/<[^>]+>/g, "")).trim()).filter((t) => t !== "About");
   const want = [site.bio.headline, ...site.bio.paragraphs, site.bio.tagline];
   ok(sec && JSON.stringify(txt) === JSON.stringify(want), `home: About bio renders verbatim (${txt.length}/${want.length} blocks)`);
@@ -213,11 +214,11 @@ ok(/og:image:alt" content="BarberRome beside the 5.0 convertible"/.test(home), "
   const mp4 = path.join(DIST, "assets/video/game-tight.mp4");
   ok(fs.existsSync(mp4) && fs.statSync(mp4).size < 25e6, `video: MP4 shipped and under 25 MB (${fs.existsSync(mp4) ? (fs.statSync(mp4).size / 1e6).toFixed(1) : "?"} MB)`);
   ok(fs.readFileSync(mp4).subarray(0, 64).includes(Buffer.from("moov")) || fs.readFileSync(mp4).subarray(0, 4096).indexOf("moov") >= 0, "video: faststart (moov before mdat)");
-  ok(/"@type":"VideoObject","name":"Game Tight intro — BarberRome"[^<]*"duration":"PT59S"/.test(home), "home: VideoObject JSON-LD for the intro");
+  ok(/"@type":"VideoObject",("@id":"[^"]+",)?"name":"Game Tight intro — BarberRome"[^<]*"duration":"PT59S"/.test(home), "home: VideoObject JSON-LD for the intro");
   ok(home.indexOf('id="gt-vlog-h"') > home.indexOf('id="game-tight"') && home.indexOf('id="gt-vlog-h"') < home.indexOf('class="dual"'), "home: Jungle Life Studio vlog sits in the Game Tight section, before the story rail");
   ok(/data-facade[^>]*data-video="YoFi5X-r-Cg"/.test(home) && /data-placement="game_tight"/.test(home) && /<h3 id="gt-vlog-h">Jungle Life Studio<\/h3>/.test(home), "home: vlog facade (YoFi5X-r-Cg) with heading");
   ok(/poster-jungle-life-vlog-1280\.jpg\?v=[0-9a-f]{8}/.test(home) && /<noscript><p class="small"><a href="https:\/\/www\.youtube\.com\/watch\?v=YoFi5X-r-Cg">Watch on YouTube<\/a>/.test(home), "video: cache-busted vlog poster + noscript watch link");
-  ok(/"@type":"VideoObject","name":"Jungle Life Studio Vlog \| Game Tight \| Barber Rome \| Primo Leone \| LT \| Chris Cash \| DJ IDEA"[^<]*"embedUrl":"https:\/\/www\.youtube-nocookie\.com\/embed\/YoFi5X-r-Cg"/.test(home), "home: VideoObject JSON-LD for the studio vlog");
+  ok(/"@type":"VideoObject",("@id":"[^"]+",)?"name":"Jungle Life Studio Vlog \| Game Tight \| Barber Rome \| Primo Leone \| LT \| Chris Cash \| DJ IDEA"[^<]*"embedUrl":"https:\/\/www\.youtube-nocookie\.com\/embed\/YoFi5X-r-Cg"/.test(home), "home: VideoObject JSON-LD for the studio vlog");
   const js = fs.readFileSync(path.join(DIST, "assets/js/site.js"), "utf8");
   ok(/IntersectionObserver/.test(js) && /BGM\.hold\(\)/.test(js) && /BGM\.release\(\)/.test(js) && /prefers-reduced-motion/.test(js), "js: intro uses IntersectionObserver + mix hold/release, respects reduced motion");
 }
@@ -248,8 +249,8 @@ ok(/og:image:alt" content="BarberRome beside the 5.0 convertible"/.test(home), "
   ok(shows[1].title === "Big Bites in the Bay #2 Food Festival & Haunted House" && shows[1].presentedBy === "The Real Honesty Podcast & Noble Cinema Studios" && shows[1].role === "Special guest performer" && shows[1].address === "1509 Solano Ave, Vallejo, CA" && shows[1].allAges === true, "shows.json: Big Bites in the Bay #2 details");
   const html = fs.readFileSync(path.join(DIST, "shows/index.html"), "utf8");
   ok(/<link rel="canonical" href="[^"]*\/shows\/">/.test(html) && html.includes(`<link rel="canonical" href="${SITE_URL}/shows/"`), "shows: canonical is the site origin /shows/");
-  ok(/<title>Shows \| BarberRome<\/title>/.test(html) && /meta name="description" content="Past shows and performances by BarberRome/.test(html), "shows: title + description");
-  ok(html.includes(`<meta property="og:url" content="${SITE_URL}/shows/"`) && /og:title" content="Shows \| BarberRome"/.test(html), "shows: og tags");
+  ok(/<title>Past Shows &amp; Performances \| BarberRome \| Bay Area Rapper<\/title>/.test(html) && /meta name="description" content="Past shows and performances by BarberRome/.test(html), "shows: title + description");
+  ok(html.includes(`<meta property="og:url" content="${SITE_URL}/shows/"`) && /og:title" content="Past Shows &amp; Performances \| BarberRome \| Bay Area Rapper"/.test(html), "shows: og tags");
   ok(/<h1[^>]*>Past shows<\/h1>/.test(html), "shows: one Past shows heading");
   const order = html.indexOf("So Fresh Kickback III") < html.indexOf("Big Bites in the Bay #2");
   ok(order && html.indexOf("So Fresh Kickback III") > 0, "shows: newest (Nov 14) listed first");
@@ -273,6 +274,39 @@ ok(/og:image:alt" content="BarberRome beside the 5.0 convertible"/.test(home), "
   ok(/<p class="shows-tease wrap"><a href="[^"]*\/shows\/">Past shows<\/a>/.test(home), "home: Past shows teaser links to /shows/");
   ok(/aria-current="page">Shows<\/a>/.test(html), "shows: nav marks Shows as the current page");
   ok(/\.shows-page\{padding-block:/.test(fs.readFileSync(path.join(DIST, "assets/css/site.css"), "utf8")) && !/\.shows-page\{padding:1\.2rem 0/.test(fs.readFileSync(path.join(DIST, "assets/css/site.css"), "utf8")), "css: shows page keeps the wrap horizontal gutter");
+}
+
+// About podcast interview (YouTube THVGbjcqNqw), Dec 18 2026
+{
+  const a0 = home.indexOf('<section class="sec bio" id="about"'), a1 = home.indexOf("</section>", a0);
+  const about = home.slice(a0, a1), pod = home.indexOf('id="about-podcast"');
+  ok(pod > home.indexOf('class="bio__tag"', a0) && pod < a1 && a1 < home.indexOf('id="game-tight"'), "home: podcast video sits inside About, under the bio tagline, before Game Tight");
+  ok(/data-facade[^>]*data-video="THVGbjcqNqw"/.test(about) && /data-placement="about"/.test(about) && /<h3 id="about-pod-h">It Can(?:'|&#39;)t Be That Bad Podcast<\/h3>/.test(about), "home: About podcast facade (THVGbjcqNqw) with h3 heading");
+  ok(/poster-podcast-icbtb-1280\.jpg\?v=[0-9a-f]{8}/.test(about) && /poster-podcast-icbtb-640\.webp/.test(about) && /<noscript><p class="small"><a href="https:\/\/www\.youtube\.com\/watch\?v=THVGbjcqNqw">Watch on YouTube<\/a>/.test(about), "home: cache-busted local podcast poster (jpg + webp) + noscript watch link");
+  ok(/aria-label="Play video: Barber Rome - IV Barber Lounge, Fatherhood, Bay Area Culture &amp; Music \| It Can(?:'|&#39;)t Be That Bad Podcast"/.test(about), "home: podcast play button has an accessible name");
+  ok(/"@type":"VideoObject","@id":"[^"]+#video-podcast-icbtb","name":"Barber Rome - IV Barber Lounge[^"]*"[^<]*"embedUrl":"https:\/\/www\.youtube-nocookie\.com\/embed\/THVGbjcqNqw"[^<]*"uploadDate":"2026-12-18T10:56:22-08:00","duration":"PT1H16M22S"/.test(home), "home: VideoObject JSON-LD for the podcast with YouTube uploadDate + duration");
+  ok(/"@type":"ProfilePage"/.test(home) && /"@type":"WebSite"[^}]*"alternateName"/.test(home), "home: ProfilePage + WebSite alternateName in JSON-LD");
+  for (const w of [640, 960, 1280]) for (const e of ["jpg", "webp"]) ok(fs.existsSync(path.join(DIST, `assets/img/poster-podcast-icbtb-${w}.${e}`)), `podcast poster ${w}.${e} shipped`);
+}
+// speed: every <img> has width/height; below-the-fold images lazy + async; LCP image fetchpriority=high
+for (const f of pages) {
+  const rel = "/" + path.relative(DIST, f);
+  for (const tag of strip(fs.readFileSync(f, "utf8")).match(/<img\b[^>]*>/g) || []) {
+    ok(/\swidth="\d+"/.test(tag) && /\sheight="\d+"/.test(tag), `${rel}: <img> missing width/height: ${tag.slice(0, 80)}`);
+    ok(/decoding="async"/.test(tag) || /fetchpriority="high"/.test(tag), `${rel}: <img> missing decoding=async: ${tag.slice(0, 80)}`);
+  }
+}
+{
+  const imgs = strip(home).match(/<img\b[^>]*>/g) || [];
+  const lazyAfterHero = imgs.slice(2);
+  ok(lazyAfterHero.every((t) => /loading="lazy"/.test(t)), "home: every image after the hero/player art is lazy-loaded");
+  ok(/fetchpriority="high"/.test(imgs[0]) && !/loading="lazy"/.test(imgs[0]), "home: hero LCP image is fetchpriority=high and not lazy");
+  ok(/<link rel="preload" as="image"[^>]*hero-/.test(home), "home: hero image preloaded");
+  const sm = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
+  ok(/xmlns:video="http:\/\/www\.google\.com\/schemas\/sitemap-video\/1\.1"/.test(sm) && (sm.match(/<video:video>/g) || []).length === 3 && /embed\/THVGbjcqNqw/.test(sm), "sitemap: video entries for the 3 home videos incl. the podcast");
+  ok(/<meta name="robots" content="index, follow, max-image-preview:large/.test(home) , "home: robots index,follow with large image previews");
+  const priv = fs.readFileSync(path.join(DIST, "privacy/index.html"), "utf8");
+  ok(/<meta name="description" content="How BarberRome handles/.test(priv), "privacy: page-specific meta description");
 }
 
 // page weight budget

@@ -78,7 +78,7 @@ const ICON = {
 function pic(base, widths, alt, { sizes = "100vw", lazy = true, cls = "", w, h, priority = false } = {}) {
   const set = (ext) => widths.map((x) => `${B}/assets/img/${base}-${x}.${ext} ${x}w`).join(", ");
   const largest = widths[widths.length - 1];
-  return `<picture><source type="image/webp" srcset="${set("webp")}" sizes="${sizes}"><img src="${B}/assets/img/${base}-${largest}.jpg" srcset="${set("jpg")}" sizes="${sizes}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ""}${w ? ` width="${w}" height="${h}"` : ""}${lazy ? ' loading="lazy" decoding="async"' : ""}${priority ? ' fetchpriority="high"' : ""}></picture>`;
+  return `<picture><source type="image/webp" srcset="${set("webp")}" sizes="${sizes}"><img src="${B}/assets/img/${base}-${largest}.jpg" srcset="${set("jpg")}" sizes="${sizes}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ""}${w ? ` width="${w}" height="${h}"` : ""} decoding="async"${lazy ? ' loading="lazy" fetchpriority="low"' : ""}${priority ? ' fetchpriority="high"' : ""}></picture>`;
 }
 const tileWidths = [360, 720];
 const posterWidths = (t) => (t.poster.w === 1280 ? [640, 960, 1280] : t.poster.w === 960 ? [640, 960] : [640]);
@@ -176,7 +176,7 @@ function layout({ pathName, title, description, body, ogImage, ogType = "website
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
-${noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="${noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}">\n<meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="BarberRome">
 <meta property="og:type" content="${ogType}">
 <meta property="og:title" content="${esc(title)}">
@@ -282,10 +282,15 @@ const recording = (t) => ({
   datePublished: t.released, byArtist: { "@id": abs("/#artist") }, genre: site.genre[0],
   sameAs: [t.appleMusic, ytWatch(t.video.id), t.spotify, t.tidal].filter(Boolean)
 });
+const homePageLd = {
+  "@type": "ProfilePage", "@id": abs("/#webpage"), url: abs("/"), name: site.title, description: site.description,
+  isPartOf: { "@id": abs("/#website") }, about: { "@id": abs("/#person") }, mainEntity: { "@id": abs("/#person") },
+  primaryImageOfPage: abs("/assets/img/og-barberrome.jpg"), inLanguage: "en-US"
+};
 const artistLd = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", "@id": abs("/#website"), url: abs("/"), name: "BarberRome", inLanguage: "en-US" },
+    { "@type": "WebSite", "@id": abs("/#website"), url: abs("/"), name: "BarberRome", alternateName: site.alternateNames, inLanguage: "en-US", publisher: { "@id": abs("/#artist") } },
     {
       "@type": "MusicGroup", "@id": abs("/#artist"), name: site.artistName, alternateName: site.alternateNames,
       url: abs("/"), image: abs("/assets/img/og-barberrome.jpg"), description: site.description,
@@ -325,7 +330,7 @@ function tile(t, i) {
   return `<li data-tile id="tile-${t.slug}">
   <article class="tile" data-player-root aria-labelledby="t-${t.slug}">
     <div class="tile__top">
-    <figure class="tile__fig">${pic(t.tile.img, tileWidths, t.tile.alt, { sizes: i === 0 ? "(min-width:900px) 50vw, 100vw" : "(min-width:900px) 33vw, 50vw", w: 720, h: 720, lazy: i > 1 })}</figure>
+    <figure class="tile__fig">${pic(t.tile.img, tileWidths, t.tile.alt, { sizes: i === 0 ? "(min-width:900px) 50vw, 100vw" : "(min-width:900px) 33vw, 50vw", w: 720, h: 720 })}</figure>
     ${t.slug === lead.slug ? '<span class="tile__badge">Lead track</span>' : ""}
     <div class="tile__body">
       <div class="tile__txt">
@@ -384,8 +389,44 @@ const GT_VLOG = {
   title: "Jungle Life Studio vlog",
   label: "Jungle Life Studio Vlog | Game Tight",
   poster: "poster-jungle-life-vlog",
-  alt: "A man in a black 49ers jersey and a dark cap talks with his hands in a dim studio, a black brick wall behind him."
+  alt: "A man in a black 49ers jersey and a dark cap talks with his hands in a dim studio, a black brick wall behind him.",
+  uploadDate: "2026-11-27T19:01:02-08:00", // YouTube upload date
+  duration: "PT3M35S" // 215 s on YouTube
 };
+// It Can't Be That Bad Podcast interview (YouTube THVGbjcqNqw, published 2026-12-18) — sits under the About bio.
+// Same tap-to-play facade as the Jungle Life Studio vlog: no YouTube iframe/JS until the visitor taps play.
+const PODCAST = {
+  id: "THVGbjcqNqw",
+  title: "Barber Rome - IV Barber Lounge, Fatherhood, Bay Area Culture & Music | It Can't Be That Bad Podcast",
+  short: "It Can't Be That Bad Podcast",
+  channel: "It Can’t Be That Bad",
+  channelUrl: "https://www.youtube.com/@icbtbpodcast",
+  poster: "poster-podcast-icbtb",
+  alt: "BarberRome in a backwards black cap and a podcast host in clear glasses and a black cap smile at their microphones in front of a red It Can't Be That Bad backdrop, with BARBER ROME in big white letters across the bottom.",
+  uploadDate: "2026-12-18T10:56:22-08:00",
+  duration: "PT1H16M22S" // 4582 s on YouTube
+};
+function aboutPodcast() {
+  return `<div class="wrap bio__pod" id="about-podcast">
+    <div class="bio__pod-head">
+      <p class="eyebrow">Podcast interview</p>
+      <h3 id="about-pod-h">${esc(PODCAST.short)}</h3>
+      <p>Barber Rome on ${esc(PODCAST.channel)}: IV Barber Lounge, fatherhood, Bay Area culture and music. Tap to play.</p>
+    </div>
+    <figure class="bio__pod-player" data-player-root>
+      <div class="facade-box">
+        <button class="facade" type="button" data-facade data-video="${PODCAST.id}" data-title="${esc(PODCAST.title)}" data-placement="about" aria-label="Play video: ${esc(PODCAST.title)}">
+          ${pic(PODCAST.poster, [640, 960, 1280], PODCAST.alt, { sizes: "(min-width:900px) 55vw, 100vw", lazy: true, w: 1280, h: 720 })}
+          <span class="facade__btn" aria-hidden="true">${ICON.play}</span>
+          <span class="facade__lbl">Podcast interview</span>
+        </button>
+      </div>
+      <figcaption>${esc(PODCAST.title)} · <a href="${esc(PODCAST.channelUrl)}" target="_blank" rel="noopener">${esc(PODCAST.channel)}</a> on YouTube</figcaption>
+      <noscript><p class="small"><a href="${ytWatch(PODCAST.id)}">Watch on YouTube</a></p></noscript>
+    </figure>
+  </div>`;
+}
+
 function gameTight() {
   return `<section class="sec gt" id="game-tight" aria-labelledby="gt-h">
   <div class="wrap gt__in">
@@ -473,17 +514,18 @@ function home() {
       <p class="bio__tag">${esc(site.bio.tagline)}</p>
     </div>
   </div>
+${aboutPodcast()}
 </section>
 
 ${gameTight()}
 
 <section class="dual" aria-label="Barber and rapper">
   <div class="dual__item dual__item--chair">
-    ${pic("id-chair", [405, 640], "A barber in an SF cap and pink shirt fades a client's hair with red clippers in a sunlit shop.", { sizes: "(min-width:800px) 21vw, 50vw", w: 405, h: 506, lazy: false })}
+    ${pic("id-chair", [405, 640], "A barber in an SF cap and pink shirt fades a client's hair with red clippers in a sunlit shop.", { sizes: "(min-width:800px) 21vw, 50vw", w: 405, h: 506 })}
     <div class="dual__txt"><p class="eyebrow">The chair</p><h2>Barber</h2><p>Cutting hair since I was 11. Still in the shop.</p></div>
   </div>
   <div class="dual__item">
-    ${pic("card-stage", [400, 640], "A performer in a red cap and red jacket raps into a handheld mic on a dim stage at NorthStar Studio in Vallejo.", { sizes: "(min-width:800px) 21vw, 50vw", w: 400, h: 500, lazy: false })}
+    ${pic("card-stage", [400, 640], "A performer in a red cap and red jacket raps into a handheld mic on a dim stage at NorthStar Studio in Vallejo.", { sizes: "(min-width:800px) 21vw, 50vw", w: 400, h: 500 })}
     <div class="dual__txt"><p class="eyebrow">The mic</p><h2>Rapper</h2><p>Bay player music. ${tracks.slice(0, 3).map((t) => esc(t.title)).join(", ")} out now.</p></div>
   </div>
 </section>
@@ -530,8 +572,20 @@ ${gameTight()}
 
 ${bgm()}
 `;
-  return layout({ pathName: "/", title: site.title, description: site.description, body, jsonld: [artistLd, { "@context": "https://schema.org", "@type": "VideoObject", name: `${GT.title} — BarberRome`, description: "BarberRome's Game Tight intro video.", thumbnailUrl: abs(GT.poster), contentUrl: abs(GT.src), uploadDate: "2026-11-18", duration: GT.iso }, { "@context": "https://schema.org", "@type": "VideoObject", name: "Jungle Life Studio Vlog | Game Tight | Barber Rome | Primo Leone | LT | Chris Cash | DJ IDEA", description: "Jungle Life Studio vlog for BarberRome's Game Tight, with Primo Leone, LT, Chris Cash and DJ IDEA.", thumbnailUrl: abs("/assets/img/poster-jungle-life-vlog-1280.jpg"), embedUrl: `https://www.youtube-nocookie.com/embed/${GT_VLOG.id}`, contentUrl: ytWatch(GT_VLOG.id) }], preload });
+  return layout({ pathName: "/", title: site.title, description: site.description, body, jsonld: [{ ...artistLd, "@graph": [...artistLd["@graph"], homePageLd] },
+    { "@context": "https://schema.org", "@type": "VideoObject", "@id": abs("/#video-game-tight-intro"), name: `${GT.title} — BarberRome`, description: "BarberRome's Game Tight intro video.", thumbnailUrl: abs(GT.poster), contentUrl: abs(GT.src), uploadDate: "2026-11-18", duration: GT.iso },
+    { "@context": "https://schema.org", "@type": "VideoObject", "@id": abs("/#video-jungle-life-vlog"), name: "Jungle Life Studio Vlog | Game Tight | Barber Rome | Primo Leone | LT | Chris Cash | DJ IDEA", description: "Jungle Life Studio vlog for BarberRome's Game Tight, with Primo Leone, LT, Chris Cash and DJ IDEA.", thumbnailUrl: abs("/assets/img/poster-jungle-life-vlog-1280.jpg"), embedUrl: `https://www.youtube-nocookie.com/embed/${GT_VLOG.id}`, contentUrl: ytWatch(GT_VLOG.id), uploadDate: GT_VLOG.uploadDate, duration: GT_VLOG.duration },
+    { "@context": "https://schema.org", "@type": "VideoObject", "@id": abs("/#video-podcast-icbtb"), name: PODCAST.title, description: `Podcast interview with BarberRome on ${PODCAST.channel}: IV Barber Lounge, fatherhood, Bay Area culture and music.`, thumbnailUrl: abs(`/assets/img/${PODCAST.poster}-1280.jpg`), embedUrl: `https://www.youtube-nocookie.com/embed/${PODCAST.id}`, contentUrl: ytWatch(PODCAST.id), uploadDate: PODCAST.uploadDate, duration: PODCAST.duration, publisher: { "@type": "Organization", name: PODCAST.channel, url: PODCAST.channelUrl }, about: { "@id": abs("/#person") } }], preload });
 }
+
+// YouTube upload dates + durations for the track videos, read from each video's YouTube page (Dec 18 2026).
+const YT_META = {
+  "tSmkDrN3A8s": { uploadDate: "2025-11-05T09:09:55-08:00", duration: "PT2M14S" },
+  "DpbIpMfDxnQ": { uploadDate: "2025-11-05T08:57:25-08:00", duration: "PT2M54S" },
+  "y18TQdFT898": { uploadDate: "2026-07-02T03:01:22-07:00", duration: "PT2M57S" },
+  "ryC7cK5mD_8": { uploadDate: "2026-02-21T13:42:17-08:00", duration: "PT2M21S" },
+  "e653fXuzv8Y": { uploadDate: "2026-08-28T03:45:30-07:00", duration: "PT3M8S" }
+};
 
 // ---- track pages ----------------------------------------------------------------
 function trackPage(t, idx) {
@@ -544,7 +598,7 @@ function trackPage(t, idx) {
     "@context": "https://schema.org",
     "@graph": [
       { ...recording(t), "@context": undefined, image: abs(`/assets/img/${t.tile.img}-720.jpg`), byArtist: { "@type": "MusicGroup", "@id": abs("/#artist"), name: site.artistName, url: abs("/") } },
-      { "@type": "VideoObject", name: t.video.label, thumbnailUrl: abs(`/assets/img/${t.poster.img}-${pw[pw.length - 1]}.jpg`), embedUrl: `https://www.youtube-nocookie.com/embed/${t.video.id}`, contentUrl: ytWatch(t.video.id), description: `${t.video.label} by BarberRome.` },
+      { "@type": "VideoObject", name: t.video.label, thumbnailUrl: abs(`/assets/img/${t.poster.img}-${pw[pw.length - 1]}.jpg`), embedUrl: `https://www.youtube-nocookie.com/embed/${t.video.id}`, contentUrl: ytWatch(t.video.id), description: `${t.video.label} by BarberRome.`, ...(YT_META[t.video.id] || {}) },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "BarberRome", item: abs("/") },
         { "@type": "ListItem", position: 2, name: "Tracks", item: abs("/#music") },
@@ -552,7 +606,7 @@ function trackPage(t, idx) {
       ] }
     ]
   };
-  // VideoObject wants uploadDate; we only know the YouTube publish date for some — omit rather than guess.
+  // VideoObject uploadDate/duration come from YT_META (read from YouTube); videos without an entry omit them rather than guess.
   const body = `
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${B}/">BarberRome</a> / <a href="${B}/#music">Tracks</a> / <span aria-current="page">${esc(t.title)}</span></nav>
@@ -654,8 +708,8 @@ function showCard(s) {
     </li>`;
 }
 function showsPage() {
-  const title = "Shows | BarberRome";
-  const description = "Past shows and performances by BarberRome, Bay Area rapper from San Francisco living in Vallejo.";
+  const title = "Past Shows & Performances | BarberRome | Bay Area Rapper";
+  const description = "Past shows and performances by BarberRome, Bay Area rapper and barber from San Francisco living in Vallejo: So Fresh Kickback III and Big Bites in the Bay #2 in Vallejo, CA.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -664,7 +718,7 @@ function showsPage() {
         name: "Past shows",
         url: abs("/shows/"),
         description,
-        isPartOf: { "@type": "WebSite", name: "BarberRome", url: abs("/") },
+        isPartOf: { "@id": abs("/#website") },
         mainEntity: {
           "@type": "ItemList",
           itemListOrder: "https://schema.org/ItemListOrderDescending",
@@ -693,8 +747,12 @@ function showsPage() {
 
 // ---- simple pages -------------------------------------------------------------
 function simple(pathName, title, h1, html, { noindex = false } = {}) {
-  return layout({ pathName, title: `${title} | BarberRome`, description: site.description, noindex, body: `<div class="wrap page"><h1>${h1}</h1>${html}</div>` });
+  return layout({ pathName, title: `${title} | BarberRome`, description: descriptions[pathName] || site.description, noindex, body: `<div class="wrap page"><h1>${h1}</h1>${html}</div>` });
 }
+// Page-specific meta descriptions (the home description stays the default elsewhere).
+const descriptions = {
+  "/privacy/": "How BarberRome handles email and phone signups, texts, booking inquiries and YouTube videos on barberrome.com."
+};
 const joinThanks = simple("/join/thanks/", "You're on the list", "You’re on the list", `
 <p>Thanks for joining.</p>
 ${site.reward.url ? `<p class="reward">Here’s ${esc(site.reward.label)}: <a href="${esc(site.reward.url)}" data-track="reward_open">open it</a>.</p>` : `<p class="reward">The unreleased drop isn’t posted yet. It goes to this list first.</p>`}
@@ -734,9 +792,23 @@ write("shows/index.html", showsPage());
 write("404.html", notFound);
 const today = new Date().toISOString().slice(0, 10);
 const urls = ["/", ...tracks.map((t) => `/tracks/${t.slug}/`), "/shows/", "/privacy/"];
+// video sitemap: the videos embedded on the home page (thumbnails are the local posters shown before play)
+const homeVideos = [
+  { thumb: GT.poster, title: `${GT.title} — BarberRome`, description: "BarberRome's Game Tight intro video.", content: abs(GT.src), date: "2026-11-18", duration: 59 },
+  { thumb: "/assets/img/poster-jungle-life-vlog-1280.jpg", title: "Jungle Life Studio Vlog | Game Tight | Barber Rome | Primo Leone | LT | Chris Cash | DJ IDEA", description: "Jungle Life Studio vlog for BarberRome's Game Tight, with Primo Leone, LT, Chris Cash and DJ IDEA.", player: `https://www.youtube-nocookie.com/embed/${GT_VLOG.id}`, date: GT_VLOG.uploadDate, duration: 215 },
+  { thumb: `/assets/img/${PODCAST.poster}-1280.jpg`, title: PODCAST.title, description: `Podcast interview with BarberRome on ${PODCAST.channel}: IV Barber Lounge, fatherhood, Bay Area culture and music.`, player: `https://www.youtube-nocookie.com/embed/${PODCAST.id}`, date: PODCAST.uploadDate, duration: 4582 }
+];
+const videoXml = (v) => `    <video:video>
+      <video:thumbnail_loc>${abs(v.thumb)}</video:thumbnail_loc>
+      <video:title>${esc(v.title)}</video:title>
+      <video:description>${esc(v.description)}</video:description>
+${v.content ? `      <video:content_loc>${v.content}</video:content_loc>\n` : ""}${v.player ? `      <video:player_loc>${v.player}</video:player_loc>\n` : ""}      <video:duration>${v.duration}</video:duration>
+      <video:publication_date>${v.date}</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>`;
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${abs(u)}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${urls.map((u) => `  <url>\n    <loc>${abs(u)}</loc>\n    <lastmod>${today}</lastmod>${u === "/" ? "\n" + homeVideos.map(videoXml).join("\n") : ""}\n  </url>`).join("\n")}
 </urlset>
 `);
 write("robots.txt", `User-agent: *
