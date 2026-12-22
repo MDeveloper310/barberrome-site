@@ -484,3 +484,19 @@ body:has(.bgm) .foot{padding-bottom:calc(2rem + 64px + env(safe-area-inset-botto
 @media(min-width:900px){
   .fsc__head{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:end;gap:4rem}
 }
+
+/* FLOWST8 throughout (Dec 22 2026) */
+.f8-rule{display:block;width:min(260px,64vw);height:16px;margin-inline:auto;background:var(--f8-img) 50% 46%/520px auto;border-radius:2px}
+#music>.wrap>.f8-rule{margin-top:calc(-1 * clamp(1.6rem,4.5vw,3rem));margin-bottom:clamp(1.8rem,4vw,2.6rem)}
+.f8-rule--left{margin:0 0 clamp(1.6rem,4vw,2.4rem)}
+.crumbs+.f8-rule{margin:.9rem 0 .2rem}
+.foot{border-top:0;position:relative}
+.foot::before{content:"";position:absolute;left:0;right:0;top:0;height:clamp(22px,3.2vw,38px);background:var(--f8-img) 50% 30%/max(1120px,92vw) auto}
+.foot{padding-top:calc(clamp(3rem,8vw,5rem) + clamp(22px,3.2vw,38px))}
+.tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--f8-img) 50% 62%/560px auto;opacity:0;transition:opacity .3s var(--ease);pointer-events:none;z-index:2}
+@media(hover:hover){.tile:hover::after{opacity:1}}
+.tile:focus-within::after{opacity:1}
+.pn a{position:relative;overflow:hidden}
+.pn a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--f8-img) 50% 62%/560px auto;opacity:0;transition:opacity .3s var(--ease)}
+@media(hover:hover){.pn a:hover::after{opacity:1}}
+.pn a:focus-visible::after{opacity:1}

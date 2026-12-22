@@ -550,6 +550,7 @@ ${gameTight()}
 
 <section class="sec" id="music" aria-labelledby="music-h">
   <div class="wrap">
+    <span class="f8-rule" aria-hidden="true"></span>
     <div class="sec__head">
       <div><p class="eyebrow">Music</p><h2 id="music-h">Tracks</h2></div>
       <p>Tap a track to play it right here. Open the track page for the video and every link.</p>
@@ -648,6 +649,7 @@ function trackPage(t, idx) {
   const body = `
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${B}/">BarberRome</a> / <a href="${B}/#music">Tracks</a> / <span aria-current="page">${esc(t.title)}</span></nav>
+  <span class="f8-rule f8-rule--left" aria-hidden="true"></span>
   <section class="track-hero" aria-labelledby="h1">
     <div class="track-hero__grid">
       <div data-player-root>
@@ -776,6 +778,7 @@ function showsPage() {
   <p class="eyebrow">Live</p>
   <h1 id="h1">Past shows</h1>
   <p class="shows-page__lede muted">Performances, newest first.</p>
+  <span class="f8-rule f8-rule--left" aria-hidden="true"></span>
   <ol class="shows__list">
     ${shows.map(showCard).join("\n    ")}
   </ol>
@@ -785,7 +788,7 @@ function showsPage() {
 
 // ---- simple pages -------------------------------------------------------------
 function simple(pathName, title, h1, html, { noindex = false } = {}) {
-  return layout({ pathName, title: `${title} | BarberRome`, description: descriptions[pathName] || site.description, noindex, body: `<div class="wrap page"><h1>${h1}</h1>${html}</div>` });
+  return layout({ pathName, title: `${title} | BarberRome`, description: descriptions[pathName] || site.description, noindex, body: `<div class="wrap page"><h1>${h1}</h1><span class="f8-rule f8-rule--left" aria-hidden="true"></span>${html}</div>` });
 }
 // Page-specific meta descriptions (the home description stays the default elsewhere).
 const descriptions = {
@@ -805,7 +808,7 @@ ${FS ? "<h2>Form service</h2><p>Signup and booking forms are delivered by email 
 <h2>Removal</h2><p>To get removed, reply STOP to a text, use the unsubscribe link in any email, or DM <a href="${esc(L.instagram)}">${esc(L.instagramHandle)}</a>.</p>
 <h2>Videos</h2><p>Videos play through YouTube’s privacy-enhanced embed and only load after you tap play.</p>`);
 const notFound = layout({ pathName: "/404.html", title: "Not found | BarberRome", description: site.description, noindex: true,
-  body: `<div class="wrap page"><h1>Wrong turn</h1><p>That page isn’t here.</p><p><a class="btn" href="${B}/#music">Go to the music</a></p></div>` });
+  body: `<div class="wrap page"><h1>Wrong turn</h1><span class="f8-rule f8-rule--left" aria-hidden="true"></span><p>That page isn’t here.</p><p><a class="btn" href="${B}/#music">Go to the music</a></p></div>` });
 
 // ---- write -------------------------------------------------------------------
 fs.rmSync(OUT, { recursive: true, force: true });
