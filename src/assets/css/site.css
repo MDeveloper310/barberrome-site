@@ -476,18 +476,11 @@ body:has(.bgm) .foot{padding-bottom:calc(2rem + 64px + env(safe-area-inset-botto
 .fsc h2{font-size:clamp(3rem,12vw,6rem);line-height:.86;color:#fff}
 .fsc h2 span{display:block;font-size:.42em;letter-spacing:.24em;margin-top:.5em;color:var(--f8-cream)}
 .fsc__side{max-width:40ch}
-.fsc__soon{display:inline-block;margin:0 0 .9rem;padding:.45rem .8rem;border:1px solid var(--f8-cream);color:var(--f8-cream);font:600 .8rem/1 var(--head);letter-spacing:.22em;text-transform:uppercase}
 .fsc__side p:last-child{margin:0;color:#d9d2c6;font-size:1.02rem}
-.fsc__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
-.fsc__item figure{margin:0;background:var(--f8-cream-2);color:var(--f8-black);overflow:hidden}
-.fsc__item img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;transition:transform .7s var(--ease)}
-@media(hover:hover){.fsc__item:hover img{transform:scale(1.035)}}
-.fsc__item figcaption{display:flex;align-items:baseline;gap:.6rem;padding:.75rem .85rem .85rem;border-top:1px solid var(--f8-sand);font:800 1.2rem/1 var(--head);letter-spacing:.1em;text-transform:uppercase}
-.fsc__num{font-size:.8rem;color:#6b6258;letter-spacing:.16em}
-.fsc__tag{margin-left:auto;font:600 .68rem/1 var(--head);letter-spacing:.18em;color:#6b6258}
+.fsc__stmt{position:relative;margin:0;padding:clamp(2.2rem,6vw,4rem) 0 clamp(2.2rem,6vw,4rem);border-top:1px solid #2c2a27;text-align:center}
+.fsc__stmt-label{margin:0 0 clamp(.8rem,2vw,1.2rem);font:600 clamp(.85rem,2.4vw,1.05rem)/1 var(--head);letter-spacing:.34em;text-transform:uppercase;color:var(--f8-cream)}
+.fsc__stmt-head{margin:0;font:800 clamp(3.2rem,15vw,8.5rem)/.88 var(--head);letter-spacing:.01em;text-transform:uppercase;color:#fff}
 .fsc__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem;margin:clamp(1.8rem,4vw,2.6rem) 0 0;padding-top:1.1rem;border-top:1px solid #2c2a27;font:600 .82rem/1.3 var(--head);letter-spacing:.22em;text-transform:uppercase;color:#bdb4a6}
-@media(max-width:420px){.fsc__tag{display:none}}
 @media(min-width:900px){
   .fsc__head{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:end;gap:4rem}
-  .fsc__grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
 }

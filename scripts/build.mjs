@@ -595,15 +595,13 @@ ${gameTight()}
         <h2 id="fsc-h">FLOWST8 <span>Collection</span></h2>
       </div>
       <div class="fsc__side">
-        <p class="fsc__soon">Coming soon · Future releases</p>
         <p>The FLOWST8 pattern, coming to BarberRome clothing and merchandise: T-shirts, hats, hoodies and jackets.</p>
       </div>
     </div>
-    <ul class="fsc__grid" aria-label="FLOWST8 merchandise previews">
-      ${[["tee", "T-shirt"], ["hat", "Hat"], ["hoodie", "Hoodie"], ["jacket", "Jacket"]].map(([g, label], i) => `<li class="fsc__item">
-        <figure>${pic(`flowst8-${g}`, [400, 800], `Preview mockup: ${label.toLowerCase()} covered in the black-and-cream FLOWST8 pattern.`, { sizes: "(min-width:900px) 270px, 46vw", w: 800, h: 1000 })}<figcaption><span class="fsc__num" aria-hidden="true">0${i + 1}</span><span>${label}</span><span class="fsc__tag">Coming soon</span></figcaption></figure>
-      </li>`).join("\n      ")}
-    </ul>
+    <div class="fsc__stmt">
+      <p class="fsc__stmt-label">Merch coming soon</p>
+      <p class="fsc__stmt-head">Stay in motion</p>
+    </div>
     <p class="fsc__foot"><span>Inspire • Represent • Legacy</span><span>Barber. Artist. Entrepreneur. Visionary.</span></p>
   </div>
 </section>
