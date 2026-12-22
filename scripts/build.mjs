@@ -252,6 +252,7 @@ function footer() {
         <div><h3>Listen</h3><ul>${streamLinks(null, "footer").map((a) => `<li>${a}</li>`).join("")}</ul></div>
         <div><h3>Follow</h3><ul>
           <li><a href="${B}/shows/">Shows</a></li>
+          <li><a href="${B}/#flowst8">FLOWST8</a></li>
           <li><a href="${esc(L.instagram)}" target="_blank" rel="noopener" data-track="social_click" data-platform="instagram" data-placement="footer">Instagram ${esc(L.instagramHandle)}</a></li>
           <li><a href="${esc(L.youtube)}" target="_blank" rel="noopener" data-track="social_click" data-platform="youtube" data-placement="footer">YouTube</a></li>
         </ul></div>
@@ -503,6 +504,23 @@ function home() {
   </div>
 </section>
 
+<section class="fs fs--intro" id="flowst8" aria-labelledby="fs-h">
+  <div class="wrap fs__in">
+    <div class="fs__copy">
+      <p class="fs__hier"><span class="fs__brand">Barber<b>ROME</b></span><span class="fs__presents">Presents</span><span class="fs__coll">FLOWST8 Signature Collection</span></p>
+      <h2 class="fs__title" id="fs-h">Create your own state.</h2>
+      <p class="fs__lede">An expression of movement, creativity and individuality. FLOWST8 is the signature pattern of BarberRome.</p>
+      <ul class="fs__motto" aria-label="Brand motto"><li>Inspire</li><li>Represent</li><li>Legacy</li></ul>
+      <p class="fs__ident">Barber. Artist. Entrepreneur. Visionary.</p>
+      <a class="fs__more" href="#flowst8-collection">Explore the collection ${ICON.arrow}</a>
+    </div>
+    <figure class="fs__art">
+      <div class="fs__frame">${pic("flowst8", [360, 561], "The FLOWST8 pattern: bold black organic waves flowing across warm cream.", { sizes: "(min-width:900px) 440px, 86vw", w: 561, h: 1000 })}</div>
+      <figcaption><span>FLOWST8</span><span>Signature pattern of BarberRome</span></figcaption>
+    </figure>
+  </div>
+</section>
+
 <section class="sec bio" id="about" aria-labelledby="bio-h">
   <div class="wrap bio__in">
     <div class="bio__head">
@@ -566,6 +584,28 @@ ${gameTight()}
       <div class="card__body"><span class="card__step">${c.step}</span><h3>${esc(c.h)}</h3><p>${esc(c.p)}</p></div>
     </li>`).join("\n    ")}
   </ol>
+</section>
+
+<section class="fsc" id="flowst8-collection" aria-labelledby="fsc-h">
+  <div class="fsc__band" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="fsc__head">
+      <div>
+        <p class="fsc__kicker"><span>Barber<b>ROME</b></span> <span class="fsc__dot" aria-hidden="true">·</span> <span>Presents</span></p>
+        <h2 id="fsc-h">FLOWST8 <span>Collection</span></h2>
+      </div>
+      <div class="fsc__side">
+        <p class="fsc__soon">Coming soon · Future releases</p>
+        <p>The FLOWST8 pattern, coming to BarberRome clothing and merchandise: T-shirts, hats, hoodies and jackets.</p>
+      </div>
+    </div>
+    <ul class="fsc__grid" aria-label="FLOWST8 merchandise previews">
+      ${[["tee", "T-shirt"], ["hat", "Hat"], ["hoodie", "Hoodie"], ["jacket", "Jacket"]].map(([g, label], i) => `<li class="fsc__item">
+        <figure>${pic(`flowst8-${g}`, [400, 800], `Preview mockup: ${label.toLowerCase()} covered in the black-and-cream FLOWST8 pattern.`, { sizes: "(min-width:900px) 270px, 46vw", w: 800, h: 1000 })}<figcaption><span class="fsc__num" aria-hidden="true">0${i + 1}</span><span>${label}</span><span class="fsc__tag">Coming soon</span></figcaption></figure>
+      </li>`).join("\n      ")}
+    </ul>
+    <p class="fsc__foot"><span>Inspire • Represent • Legacy</span><span>Barber. Artist. Entrepreneur. Visionary.</span></p>
+  </div>
 </section>
 
 <p class="shows-tease wrap"><a href="${B}/shows/">Past shows</a> — So Fresh Kickback III, Big Bites in the Bay #2, and more.</p>
